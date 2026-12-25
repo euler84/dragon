@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>드래곤 사냥꾼</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<!-- ===== 화면 (HTML) ===== -->
+
+<!-- 수업 12: 시작 화면.  처음엔 이것만 보이고, 게임 화면(#game)은 숨겨져 있음 -->
+<div id="title">
+  <h1>⚔️ 드래곤 사냥꾼</h1>
+  <p>5 마리의 몬스터를 물리치고 드래곤을 쓰러뜨려라!</p>
+  <button id="btnContinue" onclick="onContinue()" hidden>💾 이어하기</button>
+  <button id="btnEasy"   onclick="startGame(0.7)">🙂 쉬움</button>
+  <button id="btnNormal" onclick="startGame(1)">😐 보통</button>
+  <button id="btnHard"   onclick="startGame(1.4)">😈 어려움</button>
+</div>
+
+<!-- 게임 화면: 지금까지 만든 모든 것을 <div id="game"> 상자 하나에 넣음 -->
+<div id="game" hidden>
+<h1>⚔️ 전투 RPG <small id="stageText"></small></h1>
+<div class="status">
+  <div class="card" id="heroCard">
+    <b id="heroName"></b> <span id="heroLv"></span><br>
+    <div class="bar"><div class="fill" id="heroBar"></div></div>
+    ❤️ <span id="heroHp"></span> &nbsp; ✨ <span id="heroExp"></span><br>
+    <div class="bar"><div class="fill" id="heroMpBar"></div></div>
+    🔷 <span id="heroMp"></span><br>
+    ⚔️ <span id="heroAtk"></span> &nbsp; 🛡️ <span id="heroDef"></span><br>
+    💰 <span id="heroGold"></span>G &nbsp; 🧪 <span id="heroPotion"></span>개<br>
+    🗡️ <span id="heroWeapon"></span> &nbsp; 👕 <span id="heroArmor"></span>
+  </div>
+  <div class="card" id="monCard">
+    <b id="monName"></b><br>
+    <div class="bar"><div class="fill" id="monBar"></div></div>
+    ❤️ <span id="monHp"></span>
+  </div>
+</div>
+
+<button id="btnAttack" onclick="onAttack()">1) 공격</button>
+<button id="btnHeal" onclick="onHeal()">2) 회복</button>
+<button id="btnPotion" onclick="onPotion()">3) 물약</button>
+<button id="btnSkill" onclick="onSkill()">4) 🔥 파이어볼 (MP 8)</button>
+<button id="btnGuard" onclick="onGuard()">5) 🛡️ 방어</button>
+<button id="btnSound" onclick="onToggleSound()" style="float:right; background:#334155">🔊 소리 켜짐</button>
+<button id="btnNext" onclick="onNext()" hidden>▶ 다음 몬스터</button>
+<button id="btnRestart" onclick="onRestart()" hidden>🔄 다시 시작</button>
+
+<!-- 상점: 몬스터를 이기면 나타남. 물건 버튼은 아래 JavaScript 가 SHOP 목록을 보고 만듦 -->
+<div id="shop" hidden>
+  🏪 <b>상점</b> — 다 샀으면 [▶ 다음 몬스터]<br><br>
+  <span id="shopItems"></span>
+  <br><br>⚒️ <b>장비</b> — 회색: 사기 / 파랑: 장착하기 / 초록: 장착 중<br><br>
+  <span id="equipItems"></span>
+</div>
+
+<div id="log"></div>
+</div>  <!-- 게임 화면 끝 -->
+
+<script src="game.js"></script>
+
+</body>
+</html>
+
+<!--
+연습문제
+ ★1 부터!  ★1 이 없으면 장착할 때 오류가 납니다.  (상점은 몬스터를 이겨야 열립니다)
+ 1. ★2: 나무검(15G)을 사면 버튼이 파랑(장착)으로 바뀌나요?  같은 걸 또 사려 하면 "이미 가지고 있다!"?
+ 2. ★3: 나무검을 장착하면 공격력이 +2, 버튼이 초록 ✅ 이 되나요?  카드에 🗡️ 나무검 이 나오나요?
+ 3. 철검으로 바꾸면 공격력이 +3 만 늘어나나요?  (나무검 2 를 벗고 철검 5 를 입으니까)
+    다시 나무검으로 바꾸면 3 줄어드나요?
+ 4. 갑옷도 똑같이 되나요?  (equip 함수 하나로 무기와 갑옷이 다 됩니다!)
+ 5. (생각해 보기) 연습 3 에서 ① '헌 장비 벗기' 를 빼먹으면, 나무검 ↔ 철검을 계속 바꿔 끼울 때 어떤 일이?
+-->
