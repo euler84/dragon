@@ -486,6 +486,9 @@ function afterHeroTurn() {
   if (hero.체력 == 0) {
     say(`💀 ${monster.이름}에게 패배했다... GAME OVER  (Lv.${hero.레벨})`);
     melody([700,500,300]);
+    // ★ 랭킹 R2 연습 2-①: 졌을 때 점수 보내기  (한 줄)   →   sendScore(false);
+    //    ( false = "드래곤은 못 잡았음" 이라는 뜻 )
+    sendScore(false);
 
     setBattleButtons(false);
     document.getElementById("btnRestart").hidden = false;
@@ -499,6 +502,10 @@ function afterHeroTurn() {
     if (stage == monsters.length - 1) {
       say(`👑 드래곤을 물리치고 세상을 구했다!  최종 Lv.${hero.레벨}`);
       document.getElementById("btnRestart").hidden = false;
+      // ★ 랭킹 R2 연습 2-②: 드래곤을 잡았을 때 점수 보내기  (한 줄)   →   sendScore(true);
+      //    ( true = "드래곤 잡았음!" → 보너스 1000 점 )
+       sendScore(true);
+
     } else {
       document.getElementById("shop").hidden = false;      // 상점 열기
       document.getElementById("btnNext").hidden = false;
@@ -630,6 +637,11 @@ function showTitle() {               // 시작 화면 보이기 (다 만들어 �
   document.getElementById("title").hidden = false;
   // 저장된 게 있을 때만 [이어하기] 버튼 보이기
   document.getElementById("btnContinue").hidden = (localStorage.getItem(SAVE_NAME) == null);
+
+  // ★ 랭킹 R2 연습 1: 시작 화면이 보일 때마다 점수판 불러오기  (한 줄)
+  //   맨 아래쪽에 만들어 둔 함수  loadRanking  을 부르세요.   힌트: 함수 이름 + () + ;
+
+    loadRanking();
 }
 
 function startGame(rate) {           // 쉬움/보통/어려움 버튼을 누르면 rate 가 0.7 / 1 / 1.4
@@ -703,6 +715,77 @@ function makeShopButtons() {
     b.textContent = `${item.이름} ${item.가격}G`;
     b.onclick = function () { buy(hero, item); draw(); };   // 누르면 buy 부르기
     box.appendChild(b);                                     // 상점 칸에 붙이기
+  }
+}
+
+// ============================================================
+// 랭킹 R2: 점수판(서버)과 대화하기  (다 만들어 둠.  천천히 읽어 보세요)
+// ============================================================
+// 점수판 주소.  지금은 내 컴퓨터의 서버 (start_server.bat 으로 켠 것)
+//   R3 에서 인터넷 서버로 옮기면 이 한 줄만 바꾸면 됩니다.
+// const RANKING_URL = "http://127.0.0.1:5000/scores";            // (R2) 내 컴퓨터 서버
+const RANKING_URL = "https://satch84.pythonanywhere.com/scores";   // (R3) 인터넷 서버 (PythonAnywhere)
+
+// [1단계] 점수판 받아와서 시작 화면에 보여주기
+//
+//   fetch(주소)  = 그 주소의 서버에게 '부탁 편지'를 보내는 것 (기본은 GET = "보여줘")
+//   await       = 답장이 올 때까지 기다리기.  인터넷은 바로 대답이 안 오니까!
+//                 (await 를 쓰는 함수는 앞에 async 를 붙여야 하는 약속이 있음)
+//   try / catch = 파이썬의 try / except 와 같음.  서버가 꺼져 있어도 게임이 멈추지 않게
+async function loadRanking() {
+  const box = document.getElementById("rankList");
+  try {
+    const res = await fetch(RANKING_URL);        // ① 점수판에게 "보여줘" 부탁, 답장 기다리기
+    const list = await res.json();               // ② 답장(JSON 글자)을 자바스크립트 리스트로 바꾸기
+                                                 //    예) [{name: "드래곤킬러", score: 2500}, ...]
+    box.textContent = "";                        // ③ "불러오는 중..." 지우기
+    if (list.length == 0) {
+      box.innerHTML = "<li>아직 기록이 없어요</li>";
+    }
+    for (const s of list) {                      // ④ 기록을 하나씩 꺼내서 한 줄(li)씩 붙이기
+      const li = document.createElement("li");
+      li.textContent = `${s.name}  —  ${s.score}점`;
+      box.appendChild(li);
+    }
+  } catch (e) {
+    box.innerHTML = "<li>점수판(서버)에 연결할 수 없어요</li>";   // 서버가 꺼져 있을 때
+  }
+}
+
+// [2단계] 게임이 끝나면 점수 계산 → 이름 물어보기 → 점수판에 "적어줘" 부탁  (다 만들어 둠)
+
+// 점수 계산법:  (레벨×100 + 이긴 몬스터 수×200 + 남은 골드 + 드래곤 보너스 1000) × 난이도
+function calcScore(cleared) {
+  let score = hero.레벨 * 100 + stage * 200 + hero.골드;
+  if (cleared) { score += 1000; }
+  return Math.round(score * difficulty);       // 어려움(1.4)이면 점수도 1.4 배!  (위험과 보상)
+}
+
+async function sendScore(cleared) {
+  const score = calcScore(cleared);
+  await new Promise(r => setTimeout(r, 500));  // 0.5 초 기다리기: 마지막 전투 화면이 먼저 그려지게
+
+  // prompt = 글자를 입력받는 작은 창.  파이썬의 input() 과 같음.  [취소] 를 누르면 null
+  const name = prompt(`🏆 점수: ${score}점!\n점수판에 올릴 이름을 입력하세요 (10글자까지)`);
+  if (name == null || name.trim() == "") {
+    say("점수판에 올리지 않았다.");
+    return;                                    // 이름이 없으면 그냥 끝
+  }
+
+  try {
+    // fetch 에 '옵션 묶음' 을 같이 주면 POST("적어줘") 부탁이 됨
+    const res = await fetch(RANKING_URL, {
+      method: "POST",                                    // 부탁 종류: 적어줘
+      headers: { "Content-Type": "application/json" },   // "편지 내용은 JSON 이에요" 라는 표시
+      body: JSON.stringify({ name: name, score: score }) // 편지 내용 (수업 6 저장 때 쓴 JSON.stringify!)
+    });
+    if (res.ok) {
+      say(`📮 점수판에 올렸다!  ${name}  ${score}점`);
+    } else {
+      say("점수판이 거절했다... (이름이나 점수가 이상함)");    // 서버의 안전장치에 걸림 (400)
+    }
+  } catch (e) {
+    say("점수판(서버)에 연결할 수 없어서 올리지 못했다.");   // 서버가 꺼져 있을 때
   }
 }
 

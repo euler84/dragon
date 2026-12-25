@@ -53,3 +53,7 @@
   #equipItems button { background: #475569; color: #eee; }
   #equipItems button.owned { background: #2563eb; color: white; }      /* 가지고 있음 → 장착 가능 */
   #equipItems button.equipped { background: #16a34a; color: white; }   /* 지금 끼고 있음 */
+/* 랭킹 R2: 시작 화면의 점수판 */
+#ranking { width: 300px; margin: 30px auto 0; background: #2a2a3d; border-radius: 10px; padding: 10px 16px; text-align: left; }
+#ranking h3 { margin: 4px 0 8px; text-align: center; }
+#ranking ol { margin: 0; padding-left: 28px; line-height: 1.8; }

@@ -19,6 +19,12 @@
   <button id="btnEasy"   onclick="startGame(0.7)">🙂 쉬움</button>
   <button id="btnNormal" onclick="startGame(1)">😐 보통</button>
   <button id="btnHard"   onclick="startGame(1.4)">😈 어려움</button>
+
+  <!-- 랭킹 R2: 점수판 (서버에서 받아온 TOP 10 을 여기에 보여줌) -->
+  <div id="ranking">
+    <h3>🏆 TOP 10</h3>
+    <ol id="rankList"><li>불러오는 중...</li></ol>
+  </div>
 </div>
 
 <!-- 게임 화면: 지금까지 만든 모든 것을 <div id="game"> 상자 하나에 넣음 -->
